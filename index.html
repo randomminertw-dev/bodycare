@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雙北育兒補助試算工具</title>
+    <style>
+        :root {
+            --primary-color: #005a9c;
+            --secondary-color: #00aaff;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --border-color: #dee2e6;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        #app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+        }
+       .form-section {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+       .form-section:last-of-type {
+            border-bottom: none;
+        }
+       .form-group {
+            margin-bottom: 20px;
+        }
+       .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box; /* Important for 100% width */
+            font-size: 1rem;
+            background-color: #fdfdfd;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            background-color: var(--secondary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0088cc;
+        }
+        #setChildCount {
+            background-color: var(--primary-color);
+        }
+        #setChildCount:hover {
+            background-color: #004a80;
+        }
+        #childInputsContainer.child-input {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            background-color: #fcfcfc;
+        }
+       .child-input h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+        }
+        #resultsContainer {
+            display: none;
+            padding: 24px;
+            background-color: #f0f8ff;
+        }
+        #resultsContainer h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+        #totalSubsidy {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--success-color);
+            margin: 20px 0;
+            padding: 16px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid var(--success-color);
+        }
+        #childResults ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        #childResults li {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-left: 5px solid var(--secondary-color);
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+        #childResults li strong.child-id {
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 5px;
+        }
+        #notes {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #555;
+            background-color: #fffbdd;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--warning-color);
+        }
+        #notes p {
+            margin: 0 0 10px 0;
+        }
+        #notes p:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            header {
+                padding: 20px;
+            }
+           .form-section, #resultsContainer {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <h1>雙北育兒補助試算工具</h1>
+            <p>（依據 2025 年政策）</p>
+        </header>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label for="city">步驟 1：選擇您的戶籍地</label>
+                <select id="city">
+                    <option value="taipei">臺北市</option>
+                    <option value="new-taipei">新北市</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="childCount">步驟 2：家中未滿 6 歲孩童總數</label>
+                <input type="number" id="childCount" value="1" min="1" max="5" aria-label="家中未滿 6 歲孩童總數">
+            </div>
+            
+            <button id="setChildCount">設定孩童資料</button>
+        </div>
+
+        <div class="form-section" id="childInputsSection" style="display: none;">
+            <div id="childInputsContainer">
+                </div>
+            <button id="calculateButton" style="margin-top: 20px;">計算補助金額</button>
+        </div>
+        
+        <div id="resultsContainer">
+            <h2>試算結果</h2>
+            <div id="totalSubsidy">每月現金補助總額： <strong>0 元</strong></div>
+            <div id="childResults">
+                <h3>明細：</h3>
+                <ul>
+                    </ul>
+            </div>
+            <div id="notes">
+                <p><strong>【重要提醒】</strong></p>
+                <p>1. 本工具僅為試算，實際金額以主管機關（區公所、衛福部、教育部）最終核定為準。</p>
+                <p>2. 「現金補助總額」僅包含「育兒津貼」和「托育補助」。</p>
+                <p>3. 「就學補助」是直接減免學費（家長支付自付額），因此**不會**被計入上述的「現金補助總額」。</p>
+                <p>4. 胎次認定 (第1胎、第2胎...) 是依據家中所有孩子的出生排序。本工具依您輸入的「孩童 1、孩童 2...」順序作為胎次。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 補助資料庫 (基於研究報告)
+        const SUBSIDY_DATA = {
+            // "自行照顧" 適用 (0-未滿6歲) [1, 2, 3]
+            atHome: {
+                1: 5000, // 第1胎
+                2: 6000, // 第2胎
+                3: 7000  // 第3胎(含)以上
+            },
+            // "送托" 適用 (0-未滿3歲)
+            daycare: {
+                taipei: {
+                    // 臺北市 (中央 + 臺北市友善托育補助) [4, 5]
+                    public: { 1: 9500, 2: 11000, 3: 11000 }, // 範例值: 第2胎 (中央8000 + 臺北3000)
+                    quasiPublic: { 1: 18000, 2: 21000, 3: 21000 } // 範例值: 第2胎 (中央14000 + 臺北7000)
+                },
+                newTaipei: {
+                    // 新北市 (中央 + 新北市加碼) [2]
+                    public: { 1: 7000, 2: 8000, 3: 9000 }, // 僅中央補助
+                    quasiPublic: { 1: 16000, 2: 17000, 3: 18000 } // 範例值: 第2胎 (中央14000 + 新北3000)
+                }
+            },
+            // "就學" 適用 (2-未滿6歲)，此為「家長自付額」 [4]
+            kindergarten: {
+                public: { 1: 1000, 2: 0, 3: 0 },
+                nonProfit: { 1: 2000, 2: 1000, 3: 0 },
+                quasiPublic: { 1: 3000, 2: 2000, 3: 1000 }
+            }
+        };
+
+        // DOM 元素
+        const setChildCountBtn = document.getElementById('setChildCount');
+        const calculateBtn = document.getElementById('calculateButton');
+        const childCountInput = document.getElementById('childCount');
+        const childInputsContainer = document.getElementById('childInputsContainer');
+        const childInputsSection = document.getElementById('childInputsSection');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const citySelect = document.getElementById('city');
+
+        // 事件監聽
+        setChildCountBtn.addEventListener('click', generateChildInputs);
+        calculateBtn.addEventListener('click', calculateSubsidies);
+        childInputsContainer.addEventListener('change', handleChildInputChange);
+
+        function generateChildInputs() {
+            const count = parseInt(childCountInput.value, 10);
+            if (count < 1 |
+
+| count > 5) {
+                alert("請輸入 1 到 5 之間的孩童數");
+                return;
+            }
+
+            childInputsContainer.innerHTML = '';
+            
+            for (let i = 1; i <= count; i++) {
+                const childInputHTML = `
+                    <div class="child-input" data-child-index="${i}">
+                        <h3>孩童 ${i} (第 ${i} 胎)</h3>
+                        <div class="form-group">
+                            <label for="childAge${i}">年齡 (足歲)</label>
+                            <input type="number" class="childAge" id="childAge${i}" min="0" max="6" placeholder="請輸入 0 到 6 歲">
+                        </div>
+                        <div class="form-group">
+                            <label for="careType${i}">照顧方式</label>
+                            <select class="careType" id="careType${i}" disabled>
+                                <option value="">請先輸入年齡</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                childInputsContainer.insertAdjacentHTML('beforeend', childInputHTML);
+            }
+            
+            childInputsSection.style.display = 'block';
+            resultsContainer.style.display = 'none';
+        }
+
+        function handleChildInputChange(event) {
+            // 僅在.childAge 變更時觸發
+            if (event.target.classList.contains('childAge')) {
+                updateCareOptions(event.target);
+            }
+        }
+
+        function updateCareOptions(ageInput) {
+            const age = parseInt(ageInput.value, 10);
+            const parentDiv = ageInput.closest('.child-input');
+            const careSelect = parentDiv.querySelector('.careType');
+
+            // 儲存目前選中的值，以便在更新後嘗試恢復
+            const currentSelection = careSelect.value;
+            
+            careSelect.innerHTML = ''; // 清空選項
+            careSelect.disabled = false;
+
+            if (isNaN(age) |
+
+| age < 0) {
+                careSelect.innerHTML = '<option value="">請先輸入有效年齡</option>';
+                careSelect.disabled = true;
+                return;
+            }
+
+            // 核心規則：在家/送托/就學 三選一 [6, 4, 2]
+            let options = ['<option value="">-- 請選擇照顧方式 --</option>'];
+
+            if (age >= 6) {
+                // 已滿6歲，入小學年紀，不符資格 [1, 7]
+                options.push('<option value="none">已滿 6 歲 (不符補助資格)</option>');
+            } else {
+                // 0-未滿6歲，皆可選「自行照顧」
+                options.push('<option value="atHome">自行照顧 (領育兒津貼)</option>');
+
+                // 0-未滿3歲，可選「托育補助」
+                if (age < 3) {
+                    options.push('<option value="daycare-public">送托：公立托嬰中心/家園</option>');
+                    options.push('<option value="daycare-quasi">送托：準公共托嬰中心/保母</option>');
+                }
+
+                // 2-未滿6歲，可選「就學補助」
+                if (age >= 2 && age < 6) {
+                    options.push('<option value="kg-public">就讀：公立幼兒園</option>');
+                    options.push('<option value="kg-nonprofit">就讀：非營利幼兒園</option>');
+                    options.push('<option value="kg-quasi">就讀：準公共幼兒園</option>');
+                }
+            }
+
+            careSelect.innerHTML = options.join('');
+            
+            // 嘗試恢復先前的選項
+            if (currentSelection && careSelect.querySelector(`option`)) {
+                careSelect.value = currentSelection;
+            }
+        }
+
+        function calculateSubsidies() {
+            const city = citySelect.value;
+            const childInputs = document.querySelectorAll('.child-input');
+            let totalMonthlySubsidy = 0;
+            let resultsHTML = '';
+
+            childInputs.forEach(childDiv => {
+                const birthOrder = parseInt(childDiv.dataset.childIndex, 10);
+                const age = parseInt(childDiv.querySelector('.childAge').value, 10);
+                const careType = childDiv.querySelector('.careType').value;
+
+                // 胎次索引 (1, 2, 3+)
+                const orderKey = Math.min(birthOrder, 3);
+                
+                let childSubsidy = 0;
+                let childMessage = '';
+
+                if (isNaN(age)) {
+                    childMessage = '<span style="color: red;">錯誤：請輸入年齡</span>';
+                } else {
+                    switch (careType) {
+                        case 'atHome':
+                            // 自行照顧 (育兒津貼)
+                            childSubsidy = SUBSIDY_DATA.atHome[orderKey];
+                            totalMonthlySubsidy += childSubsidy;
+                            childMessage = `自行照顧 (育兒津貼)： <strong>${childSubsidy.toLocaleString()} 元/月</strong>`;
+                            break;
+                        
+                        case 'daycare-public':
+                            // 送托公立
+                            childSubsidy = (city === 'taipei') 
+                               ? SUBSIDY_DATA.daycare.taipei.public[orderKey] 
+                                : SUBSIDY_DATA.daycare.newTaipei.public[orderKey];
+                            totalMonthlySubsidy += childSubsidy;
+                            childMessage = `送托公立 (托育補助)： <strong>${childSubsidy.toLocaleString()} 元/月</strong>`;
+                            break;
+
+                        case 'daycare-quasi':
+                            // 送托準公共
+                            childSubsidy = (city === 'taipei') 
+                               ? SUBSIDY_DATA.daycare.taipei.quasiPublic[orderKey] 
+                                : SUBSIDY_DATA.daycare.newTaipei.quasiPublic[orderKey];
+                            totalMonthlySubsidy += childSubsidy;
+                            childMessage = `送托準公共 (托育補助)： <strong>${childSubsidy.toLocaleString()} 元/月</strong>`;
+                            break;
+
+                        case 'kg-public':
+                            // 就讀公立幼兒園
+                            const costKgPublic = SUBSIDY_DATA.kindergarten.public[orderKey];
+                            childMessage = `就讀公立幼兒園： <strong>家長自付額 ${costKgPublic.toLocaleString()} 元/月</strong> (此為學費，不計入現金補助)`;
+                            break;
+
+                        case 'kg-nonprofit':
+                            // 就讀非營利
+                            const costKgNonProfit = SUBSIDY_DATA.kindergarten.nonProfit[orderKey];
+                            childMessage = `就讀非營利幼兒園： <strong>家長自付額 ${costKgNonProfit.toLocaleString()} 元/月</strong> (此為學費，不計入現金補助)`;
+                            break;
+
+                        case 'kg-quasi':
+                             // 就讀準公共
+                            const costKgQuasi = SUBSIDY_DATA.kindergarten.quasiPublic[orderKey];
+                            childMessage = `就讀準公共幼兒園： <strong>家長自付額 ${costKgQuasi.toLocaleString()} 元/月</strong> (此為學費，不計入現金補助)`;
+                            break;
+
+                        case 'none':
+                            childMessage = '已滿 6 歲，不符補助資格。';
+                            break;
+                        
+                        case '':
+                            childMessage = '<span style="color: red;">請選擇照顧方式</span>';
+                            break;
+                    }
+                }
+                
+                resultsHTML += `
+                    <li>
+                        <strong class="child-id">孩童 ${birthOrder} (${isNaN(age)? 'N/A' : age} 歲)</strong>
+                        ${childMessage}
+                    </li>
+                `;
+            });
+
+            // 更新總覽
+            document.querySelector('#totalSubsidy strong').textContent = `${totalMonthlySubsidy.toLocaleString()} 元`;
+            document.querySelector('#childResults ul').innerHTML = resultsHTML;
+            resultsContainer.style.display = 'block';
+            
+            // 捲動到結果
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+    </script>
+</body>
+</html>
